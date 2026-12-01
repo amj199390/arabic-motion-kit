@@ -13,6 +13,7 @@ First public version.
 - Six caption styles: `pill`, `karaoke` (fill from the reading side), `underline`, `color`, `boxed`, `reveal`.
 - Arabic text core: word-majority direction detection, display cleaning, matching normalisation (including Darija/Maghrebi letters), `*emphasis*` markup, deterministic Arabic-Indic number formatting.
 - Moroccan Darija support: ڭ ڤ پ چ گ render correctly; code-switched pages follow the sentence direction; Darija samples.
+- Word-level bidi grouping, so several words in the other script ("Remotion Studio" in Arabic, «يوسف العمراني» in English, "les mots en" in Darija) keep their order in animated titles and captions.
 - Font coverage read from the bundled font files, with automatic substitution when a theme font lacks a letter (Cairo and Tajawal have no ڭ).
 - Caption import from SRT, WebVTT (including karaoke timestamps), Whisper / faster-whisper / WhisperX JSON and whisper.cpp JSON, with paging rules and SRT export of pages.
 - Bundled Arabic fonts (Cairo, Tajawal, Amiri, Noto Kufi Arabic, IBM Plex Sans Arabic) loaded before the first frame; renders work offline.

@@ -9,6 +9,7 @@ What the kit does to keep Arabic correct, what it does for Moroccan Darija and c
 - Text is animated **per word**. A word is never split into separately boxed letters, which would break cursive joining.
 - `TitleReveal` with `animation: "letters"` reveals letter by letter without breaking joins: `splitArabicLetters` keeps harakat with their letter, keeps lam-alef (لا) and digit/Latin runs together, and adds a zero-width joiner on each side of a connected unit. Verified in renders: half-revealed words such as «الخ» show each letter in its connected form.
 - Every block of words gets an explicit `dir`, chosen by counting Arabic and Latin words, and every word gets `dir="auto"`, so Latin words keep their punctuation on the correct side.
+- **Several words in the other script keep their order.** Animated words are inline-blocks, which the browser's bidi algorithm treats as neutral objects, so "Remotion Studio" inside an Arabic line, or «يوسف العمراني» inside an English one, would otherwise come out reversed. The kit groups such runs at word level (numbers after a Latin word join it, as in "Remotion 4"; punctuation between two Latin words joins them) and lays each run out in its own direction. One trade-off: a run is kept together on one line, so a very long English phrase inside an Arabic line moves to the next line as a whole.
 
 ## Fonts and missing letters
 

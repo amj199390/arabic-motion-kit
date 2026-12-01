@@ -42,6 +42,7 @@
 5. **Clean input.** `cleanText` removes stray LRM/RLM/embedding controls and zero-width spaces that come with copy-paste, but keeps harakat and tatweel.
 6. **No font gaps inside words.** `src/node/woff.ts` reads each bundled WOFF file's `cmap` and `hmtx` tables; `npm run fonts:coverage` writes the result to `src/theme/font-coverage.ts`, and a unit test fails if it ever drifts from the installed fonts. `withFontsFor(theme, texts)` switches a font role as a whole when any text needs a letter that font lacks (Cairo and Tajawal have no ڭ), instead of letting the browser fall back per glyph inside a word.
 7. **Code-switched captions.** A caption page that mixes Arabic and Latin words takes the direction of the whole transcript; a page in a single script keeps its own.
+8. **Word-level bidi.** Inline-blocks are neutral to the browser's bidi algorithm, so runs of two or more words in the other script would keep their logical order and read backwards. `groupBidiRuns` (`src/core/arabic/bidi.ts`) resolves each word's direction (strong letters, rule W7 for numbers after Latin words, rule N1 for neutrals) and `BidiWords` wraps each opposite-direction run in one inline-block with its own `dir`. Used by `WordReveal`, `LetterReveal` and `KineticCaptions`.
 
 ## Rendering choices
 

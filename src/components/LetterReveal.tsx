@@ -3,6 +3,7 @@ import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remo
 import {detectDirection, type Direction} from '../core/arabic/direction';
 import type {EmphasisWord} from '../core/arabic/emphasis';
 import {splitArabicLetters} from '../core/arabic/split';
+import {BidiWords} from './BidiWords';
 
 /**
  * Reveals text letter by letter while Arabic letters stay joined.
@@ -24,49 +25,53 @@ export const LetterReveal: React.FC<{
   const {fps} = useVideoConfig();
   const direction = dir ?? detectDirection(words.map((w) => w.text));
   const duration = durationFrames ?? Math.round(0.5 * fps);
-  let unitIndex = 0;
+  const units = words.map((w) => splitArabicLetters(w.text));
+  // Index of each word's first letter in reading order, for the stagger.
+  const firstUnit = units.reduce<number[]>((acc, u, i) => {
+    acc.push(i === 0 ? 0 : (acc[i - 1] ?? 0) + (units[i - 1]?.length ?? 0));
+    return acc;
+  }, []);
 
   return (
     <div dir={direction} lang={direction === 'rtl' ? 'ar' : undefined} style={style}>
-      {words.map((word, w) => {
-        const units = splitArabicLetters(word.text);
-        return (
-          <React.Fragment key={w}>
-            {/* Letter units are inline-blocks, which bidi treats as neutral: give each word an explicit direction. */}
-            <span
-              dir={detectDirection(word.text, direction)}
-              style={{display: 'inline-block', color: word.emphasized ? emphasisColor : undefined}}
-            >
-              {units.map((unit, i) => {
-                const local = frame - startFrame - unitIndex++ * staggerFrames;
-                const p = spring({
-                  frame: local,
-                  fps,
-                  durationInFrames: duration,
-                  config: {damping: 200},
-                });
-                return (
-                  <span
-                    key={i}
-                    style={{
-                      display: 'inline-block',
-                      opacity: interpolate(local, [0, duration * 0.4], [0, 1], {
-                        extrapolateLeft: 'clamp',
-                        extrapolateRight: 'clamp',
-                        easing: Easing.out(Easing.quad),
-                      }),
-                      translate: `0 ${(1 - p) * 0.45}em`,
-                    }}
-                  >
-                    {unit}
-                  </span>
-                );
-              })}
-            </span>
-            {w < words.length - 1 ? ' ' : null}
-          </React.Fragment>
-        );
-      })}
+      <BidiWords
+        items={words}
+        textOf={(w) => w.text}
+        dir={direction}
+        renderItem={(word, w) => (
+          // Letter units are inline-blocks, which bidi treats as neutral: give each word an explicit direction.
+          <span
+            dir={detectDirection(word.text, direction)}
+            style={{display: 'inline-block', color: word.emphasized ? emphasisColor : undefined}}
+          >
+            {(units[w] ?? []).map((unit, i) => {
+              const local = frame - startFrame - ((firstUnit[w] ?? 0) + i) * staggerFrames;
+              const p = spring({
+                frame: local,
+                fps,
+                durationInFrames: duration,
+                config: {damping: 200},
+              });
+              return (
+                <span
+                  key={i}
+                  style={{
+                    display: 'inline-block',
+                    opacity: interpolate(local, [0, duration * 0.4], [0, 1], {
+                      extrapolateLeft: 'clamp',
+                      extrapolateRight: 'clamp',
+                      easing: Easing.out(Easing.quad),
+                    }),
+                    translate: `0 ${(1 - p) * 0.45}em`,
+                  }}
+                >
+                  {unit}
+                </span>
+              );
+            })}
+          </span>
+        )}
+      />
     </div>
   );
 };

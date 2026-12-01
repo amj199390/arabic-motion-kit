@@ -2,6 +2,7 @@ import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {detectDirection, type Direction} from '../core/arabic/direction';
 import type {EmphasisWord} from '../core/arabic/emphasis';
+import {BidiWords} from './BidiWords';
 
 export type RevealVariant = 'rise' | 'fade' | 'pop';
 
@@ -10,8 +11,9 @@ export type RevealVariant = 'rise' | 'fade' | 'pop';
  *
  * Arabic is animated per word, never per letter, so letters stay joined. The
  * container gets an explicit `dir`, otherwise inline-block words would be laid
- * out left to right and an Arabic sentence would read backwards. Each word gets
- * `dir="auto"` so Latin words keep their punctuation on the correct side.
+ * out left to right and an Arabic sentence would read backwards. Runs of words in
+ * the other script are grouped by `BidiWords` so they keep their own order. Each
+ * word gets `dir="auto"` so Latin words keep their punctuation on the correct side.
  */
 export const WordReveal: React.FC<{
   readonly words: readonly EmphasisWord[];
@@ -39,17 +41,20 @@ export const WordReveal: React.FC<{
 
   return (
     <div dir={direction} lang={direction === 'rtl' ? 'ar' : undefined} style={style}>
-      {words.map((word, i) => {
-        const local = frame - startFrame - i * staggerFrames;
-        const p = spring({frame: local, fps, durationInFrames: duration, config: {damping: 200}});
-        const opacity = interpolate(local, [0, duration * 0.45], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-          easing: Easing.out(Easing.quad),
-        });
-        const color = word.emphasized && emphasisColor ? emphasisColor : undefined;
-        return (
-          <React.Fragment key={i}>
+      <BidiWords
+        items={words}
+        textOf={(w) => w.text}
+        dir={direction}
+        renderItem={(word, i) => {
+          const local = frame - startFrame - i * staggerFrames;
+          const p = spring({frame: local, fps, durationInFrames: duration, config: {damping: 200}});
+          const opacity = interpolate(local, [0, duration * 0.45], [0, 1], {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+            easing: Easing.out(Easing.quad),
+          });
+          const color = word.emphasized && emphasisColor ? emphasisColor : undefined;
+          return (
             <span
               style={{
                 display: 'inline-block',
@@ -77,10 +82,9 @@ export const WordReveal: React.FC<{
                 {word.text}
               </span>
             </span>
-            {i < words.length - 1 ? ' ' : null}
-          </React.Fragment>
-        );
-      })}
+          );
+        }}
+      />
     </div>
   );
 };

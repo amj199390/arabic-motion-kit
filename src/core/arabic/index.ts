@@ -1,3 +1,4 @@
+export * from './bidi';
 export * from './direction';
 export * from './digits';
 export * from './emphasis';

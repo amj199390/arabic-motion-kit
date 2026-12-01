@@ -3,8 +3,9 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useLayout} from '../../components/layout';
 import {resolveMediaSrc} from '../../components/media';
+import {BidiWords} from '../../components/BidiWords';
 import {Stage} from '../../components/Stage';
-import type {Direction} from '../../core/arabic/direction';
+import {firstStrongDirection, type Direction} from '../../core/arabic/direction';
 import {
   buildCaptionPages,
   findActivePage,
@@ -53,6 +54,8 @@ const CaptionWord: React.FC<{
             clamp,
           );
   const active = state === 'active';
+  // A French word inside an Arabic page fills and underlines from its own reading side.
+  const wordDir = firstStrongDirection(word.text) ?? dir;
 
   const base: React.CSSProperties = {
     position: 'relative',
@@ -93,7 +96,7 @@ const CaptionWord: React.FC<{
 
   // Clip from the side where reading starts: right for Arabic, left for Latin.
   const fillClip =
-    dir === 'rtl'
+    wordDir === 'rtl'
       ? `inset(-60% -20% -60% ${(1 - progress) * 100}%)`
       : `inset(-60% ${(1 - progress) * 100}% -60% -20%)`;
 
@@ -126,7 +129,7 @@ const CaptionWord: React.FC<{
             height: '0.09em',
             borderRadius: '0.09em',
             backgroundColor: theme.accent,
-            transformOrigin: dir === 'rtl' ? 'right center' : 'left center',
+            transformOrigin: wordDir === 'rtl' ? 'right center' : 'left center',
             scale: `${spring({frame: frame - wordStart, fps, config: {damping: 200}, durationInFrames: Math.round(0.2 * fps)})} 1`,
           }}
         />
@@ -186,8 +189,11 @@ const PageView: React.FC<{
         scale: String(0.94 + 0.06 * grow),
       }}
     >
-      {page.words.map((word, i) => (
-        <React.Fragment key={`${word.startMs}-${i}`}>
+      <BidiWords
+        items={page.words}
+        textOf={(w) => w.text}
+        dir={page.direction}
+        renderItem={(word, i) => (
           <CaptionWord
             word={word}
             state={i < active ? 'past' : i === active ? 'active' : 'future'}
@@ -195,9 +201,8 @@ const PageView: React.FC<{
             theme={theme}
             dir={page.direction}
           />
-          {i < page.words.length - 1 ? ' ' : null}
-        </React.Fragment>
-      ))}
+        )}
+      />
     </div>
   );
 };
