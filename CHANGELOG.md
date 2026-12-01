@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-01
 
 First public version.
 
@@ -23,3 +23,5 @@ First public version.
 - Portrait safe areas that keep text clear of the platform interface, including the right-hand button column.
 - Unit tests, end-to-end render tests, CI workflow for Linux and Windows.
 - Documentation in English and Arabic.
+
+[0.1.0]: https://github.com/amj199390/arabic-motion-kit/releases/tag/v0.1.0

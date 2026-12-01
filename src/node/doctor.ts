@@ -179,16 +179,18 @@ export const runDoctor = async (): Promise<DoctorReport> => {
 
   const cpus = os.cpus();
   const gpus = await detectGpus();
-  const integratedGraphicsOnly = gpus.length === 0 || gpus.every((g) => INTEGRATED.test(g));
+  const integratedGraphicsOnly = gpus.length > 0 && gpus.every((g) => INTEGRATED.test(g));
   const totalMemoryGb = os.totalmem() / 1024 ** 3;
   const concurrency = recommendedConcurrency(cpus.length, os.totalmem());
 
   const recommendations = [
     `Default --concurrency is ${concurrency}: Chrome rasterises every frame in one GPU process, so more parallel tabs rarely help. Run \`amk benchmark\` to measure this machine.`,
     'Use --preset draft (half resolution) while iterating, then --preset standard for the final file.',
-    integratedGraphicsOnly
-      ? 'Integrated graphics only: that is fine. Chrome draws these CSS/SVG templates through its default ANGLE backend, about 4× faster than software rendering. Only if frames come out blank, add --gl swangle.'
-      : 'A dedicated GPU is present; the default ANGLE backend will use it.',
+    gpus.length === 0
+      ? 'No graphics adapter detected (common on servers and CI). Rendering still works: the project’s Linux CI renders on machines like this.'
+      : integratedGraphicsOnly
+        ? 'Integrated graphics only: that is fine. Chrome draws these CSS/SVG templates through its default ANGLE backend, about 4× faster than software rendering. Only if frames come out blank, add --gl swangle.'
+        : 'A dedicated GPU is present; the default ANGLE backend will use it.',
   ];
   if (totalMemoryGb < 8)
     recommendations.push('Under 8 GB of RAM: close other apps while rendering.');

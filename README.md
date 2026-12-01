@@ -138,13 +138,12 @@ Developed and measured on a Windows 11 laptop with an Intel Core i7-10610U (4 co
 
 ## Known limitations
 
-- **Version 0.1.0**, tested on Windows 11 only. Linux and macOS code paths exist (browser detection, CI) but have not been verified on real machines yet.
+- **Version 0.1.0.** Developed and benchmarked on Windows 11; CI runs the tests on Windows and Ubuntu (Node 22 and 24) and real end-to-end renders on Ubuntu. macOS has not been tested.
 - **Darija in Latin letters** (Arabizi such as `3afak`) is shown as Latin text; there is no transliteration to Arabic script.
 - **Mixed text wrapping.** In animated text, a run of words in the other script (such as "Remotion Studio" in an Arabic title) stays on one line, so a very long English phrase inside an Arabic line wraps as a whole.
 - **Six templates.** There are no image, logo or B-roll templates yet. `KineticCaptions` can sit on top of your own video.
 - **Render speed** is about 7 frames/s at 1080p on the reference laptop. Long captioned talks take minutes, not seconds.
 - **Remotion licence.** Companies above Remotion's free-licence threshold must buy a Remotion company licence (see below).
-- The GitHub Actions workflow is included but has not run yet; it will run on the first push.
 
 ## Project structure
 

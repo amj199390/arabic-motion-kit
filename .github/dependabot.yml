@@ -5,6 +5,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Remotion's lint config ships typescript-eslint 8, which supports TypeScript < 6.1;
+      # TypeScript 7 crashes it. Revisit when @remotion/eslint-config-flat moves on.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Keep Node type definitions at a major the kit supports (engines: node >= 22.12),
+      # so code cannot use APIs that older supported Node versions lack.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # All remotion and @remotion/* packages must stay on the same exact version.
       remotion:
