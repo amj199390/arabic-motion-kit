@@ -3,4 +3,5 @@ out
 dist
 .amk-cache
 package-lock.json
-MASTER_PROMPT*.txt
+MASTER_PROMPT*
+src/theme/font-coverage.ts

@@ -1,10 +1,11 @@
 {
   "format": "portrait",
   "theme": "emerald",
-  "kicker": "سلسلة التصميم · ٣",
+  "kicker": "سلسلة التصميم، الحلقة ٣",
   "title": "لماذا تبدو *الخطوط العربية* أجمل بالحركة؟",
   "subtitle": "دقيقة واحدة عن الإيقاع والمسافات واتجاه القراءة",
   "align": "start",
+  "animation": "letters",
   "pattern": true,
   "holdSeconds": 3
 }

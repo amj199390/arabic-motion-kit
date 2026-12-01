@@ -29,6 +29,7 @@ Renders a video and checks it with FFprobe.
 | `--frames <a-b>`        | all                             | Render a frame range, e.g. `0-89`                                                       |
 | `--scale <x>`           | preset                          | Resolution multiplier, overrides the preset                                             |
 | `--gl <backend>`        | Chrome default                  | `angle`, `swangle`, `egl`, `swiftshader`, `vulkan`, `angle-egl`                         |
+| `--guides`              |                                 | Draw the safe-area overlay into the video (for checking only)                           |
 | `--no-verify`           |                                 | Skip the FFprobe check                                                                  |
 
 H.264 and VP9 output is tagged BT.709, limited range (`yuv420p`), the format video platforms expect. The command exits with code 1 if verification finds a mismatch.
@@ -37,12 +38,15 @@ H.264 and VP9 output is tagged BT.709, limited range (`yuv420p`), the format vid
 
 Renders one frame. Use it for thumbnails, cover images and quick checks.
 
-| Option             | Default                                   |                                              |
-| ------------------ | ----------------------------------------- | -------------------------------------------- |
-| `-o, --out <file>` | `out/<template>-<format>.png`             | `.png`, `.jpg` or `.webp`                    |
-| `--frame <f>`      | the finished layout, just before the exit | A number, a percentage (`50%`) or `end`      |
-| `--scale <x>`      | 1                                         |                                              |
-| `--transparent`    |                                           | PNG with alpha for templates that support it |
+| Option             | Default                                   |                                                                            |
+| ------------------ | ----------------------------------------- | -------------------------------------------------------------------------- |
+| `-o, --out <file>` | `out/<template>-<format>.png`             | `.png`, `.jpg` or `.webp`                                                  |
+| `--frame <f>`      | the finished layout, just before the exit | A number, a percentage (`50%`) or `end`                                    |
+| `--scale <x>`      | 1                                         |                                                                            |
+| `--transparent`    |                                           | PNG with alpha for templates that support it                               |
+| `--guides`         |                                           | Shade the margins that platform interfaces cover and outline the safe area |
+
+The guides can also be shown in Remotion Studio: start it with the environment variable `REMOTION_AMK_GUIDES=1` (PowerShell: `$env:REMOTION_AMK_GUIDES=1; npm run studio`).
 
 ## amk captions \<input\>
 
@@ -79,7 +83,7 @@ Renders many jobs with one bundle and one browser. A failing job is reported and
 }
 ```
 
-Job fields: `template`, `out` (required), and optionally `kind` (`video`/`still`), `frame`, `props`, `propsFile`, `captions`, `set`, `format`, `theme`, `accent`, `video`, `audio`, `preset`, `codec`, `transparent`. Paths are relative to the batch file. A plain array of jobs also works. Options: `-c, --concurrency`, `--preset` (default for jobs without one).
+Job fields: `template`, `out` (required), and optionally `kind` (`video`/`still`), `frame`, `props`, `propsFile`, `captions`, `set`, `format`, `theme`, `accent`, `video`, `audio`, `preset`, `codec`, `transparent`, `guides`. Paths are relative to the batch file. A plain array of jobs also works. Options: `-c, --concurrency`, `--preset` (default for jobs without one).
 
 ## amk verify \<video\>
 
@@ -110,6 +114,18 @@ Renders the same clip at several concurrency levels and prints frames per second
 
 Without an argument: all templates. With one: every prop, its type and notes. `--json` for scripts.
 
+## npm scripts
+
+| Script                     | Does                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `npm run amk -- <command>` | Runs the CLI                                                                  |
+| `npm run studio`           | Remotion Studio (visual editor). It saves prop edits back into `src/Root.tsx` |
+| `npm run doctor`           | `amk doctor`                                                                  |
+| `npm run check`            | Typecheck, lint, format check, unit tests                                     |
+| `npm run test:render`      | End-to-end renders checked with FFprobe                                       |
+| `npm run build`            | Production Remotion bundle in `dist/bundle`                                   |
+| `npm run fonts:coverage`   | Regenerate `src/theme/font-coverage.ts` after upgrading a font package        |
+
 ## Environment variables
 
 | Variable                   | Effect                                                              |
@@ -117,3 +133,4 @@ Without an argument: all templates. With one: every prop, its type and notes. `-
 | `AMK_BROWSER_EXECUTABLE`   | Full path of the Chrome/Edge/Chromium to render with                |
 | `AMK_USE_SYSTEM_BROWSER=0` | Ignore installed browsers; Remotion downloads Chrome Headless Shell |
 | `AMK_DEBUG=1`              | Print stack traces on errors                                        |
+| `REMOTION_AMK_GUIDES=1`    | Show the safe-area guides in Remotion Studio                        |

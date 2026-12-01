@@ -21,7 +21,7 @@ desktop.ini
 !.env.example
 
 # Private project brief kept out of the public repository
-MASTER_PROMPT*.txt
+MASTER_PROMPT*
 
 # Media copied in by the CLI
 public/.amk-media/

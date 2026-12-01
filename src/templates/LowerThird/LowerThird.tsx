@@ -6,7 +6,7 @@ import {WordReveal} from '../../components/WordReveal';
 import {detectDirection} from '../../core/arabic/direction';
 import {parseEmphasis} from '../../core/arabic/emphasis';
 import {cleanText} from '../../core/arabic/normalize';
-import {fontStack, resolveTheme} from '../../theme/themes';
+import {fontStack, resolveTheme, withFontsFor} from '../../theme/themes';
 import {lowerThirdTiming, type LowerThirdProps} from './schema';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -15,11 +15,11 @@ export const LowerThird: React.FC<LowerThirdProps> = (props) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {u, isPortrait, safe} = useLayout();
-  const theme = resolveTheme(props.theme, props.accentColor);
   const timing = lowerThirdTiming(props, fps);
 
   const name = cleanText(props.name);
   const role = cleanText(props.role);
+  const theme = withFontsFor(resolveTheme(props.theme, props.accentColor), [name, role]);
   const dir = detectDirection(`${name} ${role}`);
   const side = props.position === 'auto' ? (dir === 'rtl' ? 'right' : 'left') : props.position;
   const nameSize = (isPortrait ? 66 : 62) * u;
@@ -121,7 +121,7 @@ export const LowerThird: React.FC<LowerThirdProps> = (props) => {
       style={{
         position: 'absolute',
         bottom: isPortrait ? safe.bottom + 60 * u : 120 * u,
-        [side]: safe.x,
+        [side]: side === 'right' ? safe.right : safe.left,
         display: 'flex',
         flexDirection: side === 'right' ? 'row-reverse' : 'row',
         alignItems: 'stretch',

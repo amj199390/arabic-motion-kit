@@ -6,19 +6,29 @@ import {Stage} from '../../components/Stage';
 import {detectDirection} from '../../core/arabic/direction';
 import {formatNumber} from '../../core/arabic/digits';
 import {cleanText} from '../../core/arabic/normalize';
-import {fontStack, resolveTheme, type Theme} from '../../theme/themes';
+import {digitWidthEm} from '../../theme/font-coverage';
+import {fontStack, resolveTheme, withFontsFor, type Theme} from '../../theme/themes';
 import {exitFrames} from '../common';
 import {statCounterTiming, type StatCounterProps} from './schema';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const DIGIT = /[0-9\u0660-\u0669]/;
 
-/** Each digit sits in a fixed-width box so the number does not jitter while counting. */
-const TabularNumber: React.FC<{readonly text: string}> = ({text}) => (
+/**
+ * Each digit sits in a fixed-width box so the number does not jitter while counting.
+ * The box width is measured from the font files (src/theme/font-coverage.ts).
+ */
+const TabularNumber: React.FC<{readonly text: string; readonly digitWidthEm: number}> = ({
+  text,
+  digitWidthEm,
+}) => (
   <span dir="ltr" style={{unicodeBidi: 'isolate', whiteSpace: 'nowrap'}}>
     {[...text].map((ch, i) =>
       DIGIT.test(ch) ? (
-        <span key={i} style={{display: 'inline-block', width: '0.62em', textAlign: 'center'}}>
+        <span
+          key={i}
+          style={{display: 'inline-block', width: `${digitWidthEm}em`, textAlign: 'center'}}
+        >
           {ch}
         </span>
       ) : (
@@ -66,8 +76,7 @@ const Ring: React.FC<{
 export const StatCounter: React.FC<StatCounterProps> = (props) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const {u, isPortrait, safe, width} = useLayout();
-  const theme = resolveTheme(props.theme, props.accentColor);
+  const {u, isPortrait, contentWidth, safePadding} = useLayout();
   const timing = statCounterTiming(props, fps);
 
   const progress = interpolate(frame, [timing.countStart, timing.countEnd], [0, 1], {
@@ -82,10 +91,20 @@ export const StatCounter: React.FC<StatCounterProps> = (props) => {
   const note = cleanText(props.note);
   const prefix = cleanText(props.prefix);
   const suffix = cleanText(props.suffix);
+  const fromText = formatNumber(props.from, {digits: props.digits, decimals: props.decimals});
+  // Include the numbers: Tajawal, for example, has no Arabic thousands separator (٬).
+  const theme = withFontsFor(resolveTheme(props.theme, props.accentColor), [
+    label,
+    note,
+    prefix,
+    suffix,
+    finalText,
+    fromText,
+  ]);
   const dir = detectDirection(`${label} ${suffix} ${prefix}`);
 
   const ringSize = (isPortrait ? 760 : 600) * u;
-  const available = props.ring ? ringSize * 0.78 : width - safe.x * 2;
+  const available = props.ring ? ringSize * 0.78 : contentWidth;
   const charCount = finalText.length + (prefix.length + suffix.length) * 0.5;
   const numberSize = Math.min((isPortrait ? 230 : 220) * u, available / (charCount * 0.64));
 
@@ -133,7 +152,7 @@ export const StatCounter: React.FC<StatCounterProps> = (props) => {
       }}
     >
       {prefix ? affix(prefix) : null}
-      <TabularNumber text={text} />
+      <TabularNumber text={text} digitWidthEm={digitWidthEm[theme.heading.family][props.digits]} />
       {suffix ? affix(suffix) : null}
     </div>
   );
@@ -146,7 +165,7 @@ export const StatCounter: React.FC<StatCounterProps> = (props) => {
             justifyContent: 'center',
             alignItems: 'center',
             gap: 40 * u,
-            padding: `${safe.top}px ${safe.x}px ${safe.bottom}px`,
+            padding: safePadding,
           }}
         >
           {props.ring ? (
@@ -172,7 +191,7 @@ export const StatCounter: React.FC<StatCounterProps> = (props) => {
                 dir={detectDirection(label)}
                 style={{
                   textAlign: 'center',
-                  maxWidth: width - safe.x * 2,
+                  maxWidth: contentWidth,
                   color: theme.text,
                   fontFamily: fontStack(theme.body.family),
                   fontWeight: theme.body.weight,

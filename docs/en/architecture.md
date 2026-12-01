@@ -25,7 +25,9 @@
 
 **`src/components` and `src/templates/<Name>/<Name>.tsx`**: React components drawn by Remotion. Animation is driven by `useCurrentFrame()`, so any frame can be rendered on its own, in any order, in parallel.
 
-**`src/theme`**: themes and contrast helpers (React-free), and `fonts.ts`, which registers the bundled Arabic fonts with `FontFace` and holds rendering with `delayRender` until they have loaded.
+**`src/theme`**: themes and contrast helpers (React-free); `font-coverage.ts`, generated from the font files, listing the Arabic-block letters each family lacks and the width of its digits; and `fonts.ts`, which registers the bundled Arabic fonts with `FontFace` and holds rendering with `delayRender` until they have loaded.
+
+**`src/components/layout.ts` and `SafeAreaGuides.tsx`**: safe margins per format (portrait keeps 140 px clear on the right for the platform button column), and an overlay that draws them when `REMOTION_AMK_GUIDES=1` is set (`--guides` on the CLI). Every composition is wrapped with `withSafeAreaGuides`.
 
 **`src/node`**: the rendering pipeline used by the CLI and tests. `createBundle` caches the webpack bundle by a fingerprint of `src/`, `public/`, the lockfile and the config. `renderVideo` resolves the composition with the user's props, validates the merged props against the schema, picks encoder settings from the preset and codec, renders, then probes the output and compares it with what was requested.
 
@@ -38,6 +40,8 @@
 3. **Masks that don't clip.** The rising-word effect clips only the bottom edge (`clip-path: inset(-60% -40% 0 -40%)`) with extra bottom padding. Tall marks such as hamza and shadda, and wide swashes such as final ي and ن, are never cut.
 4. **Deterministic numbers.** `formatNumber` builds the string itself (Arabic-Indic digits, `٬` and `٫` separators, U+2212 minus) instead of using `Intl`, whose output depends on the ICU data of each machine.
 5. **Clean input.** `cleanText` removes stray LRM/RLM/embedding controls and zero-width spaces that come with copy-paste, but keeps harakat and tatweel.
+6. **No font gaps inside words.** `src/node/woff.ts` reads each bundled WOFF file's `cmap` and `hmtx` tables; `npm run fonts:coverage` writes the result to `src/theme/font-coverage.ts`, and a unit test fails if it ever drifts from the installed fonts. `withFontsFor(theme, texts)` switches a font role as a whole when any text needs a letter that font lacks (Cairo and Tajawal have no ڭ), instead of letting the browser fall back per glyph inside a word.
+7. **Code-switched captions.** A caption page that mixes Arabic and Latin words takes the direction of the whole transcript; a page in a single script keeps its own.
 
 ## Rendering choices
 
@@ -48,5 +52,5 @@
 
 ## Tests
 
-- `tests/unit`: core, templates (schemas, example props, timing, theme contrast), CLI props and batch parsing, presets, FFprobe checks. Fast, no browser.
-- `tests/render`: bundles the project and renders every template in every format, plus H.264, transparent VP9 and SRT-driven captions clips, then checks image sizes and FFprobe metadata.
+- `tests/unit`: core, templates (schemas, example props, timing, theme contrast), font coverage read from the real font files, Darija handling, CLI props and batch parsing, presets, FFprobe checks, safe areas. Fast, no browser.
+- `tests/render`: bundles the project and renders every template in every format, every caption style, the letter animation, H.264, transparent VP9 and SRT-driven captions clips; checks that caption pages appear and disappear on the exact frames their words dictate, and that guides only draw when asked.

@@ -42,7 +42,17 @@ npm run amk -- captions talk.srt --format portrait --theme ink
 ٣. تنتهي الكلمة السابقة بعلامة نهاية جملة (`.` `!` `؟` `…`).
 ٤. نهاية مقطع SRT أو VTT أو مقطع Whisper.
 
-تبقى الصفحة على الشاشة نصف ثانية بعد آخر كلمة، ما لم تبدأ الصفحة التالية قبل ذلك. ويُحدَّد اتجاه كل صفحة من كلماتها.
+تظهر الصفحة في الإطار نفسه الذي تبدأ فيه أول كلماتها، وتبقى نصف ثانية بعد آخر كلمة ما لم تبدأ الصفحة التالية قبل ذلك. وتتحقّق اختبارات التصدير من الحدّين.
+
+الصفحة المكتوبة كلها بالفرنسية أو الإنجليزية تُعرض من اليسار إلى اليمين. أما الصفحة التي تخلط اللغتين، كالدارجة مع الفرنسية (`حتى les mots`)، فتتبع اتجاه النص كله، فيبدأ القارئ العربي من اليمين.
+
+## الأساليب
+
+اضبط `style` على `pill` (الافتراضي) أو `karaoke` أو `underline` أو `color` أو `boxed` أو `reveal`. جرّبها على مثال الدارجة:
+
+```bash
+npm run amk -- still KineticCaptions --captions examples/captions/sample-darija.srt --set style=karaoke --frame 182
+```
 
 ## التصدير
 
@@ -57,17 +67,17 @@ npm run amk -- render KineticCaptions --props talk.captions.json --video talk.mp
 npm run amk -- render KineticCaptions --props talk.captions.json --transparent --codec vp9
 
 # مباشرة من ملف SRT
-npm run amk -- render KineticCaptions --captions talk.srt --format portrait --set mode=reveal
+npm run amk -- render KineticCaptions --captions talk.srt --format portrait --set style=reveal
 ```
 
 ## توقيت الكلمات دون إنترنت
 
-تعمل أي أداة Whisper تكتب توقيت الكلمات. مثلًا faster-whisper بنموذج `small` متعدد اللغات على المعالج، مع `language='ar'` و`word_timestamps=True` (المثال الكامل في [النسخة الإنجليزية](../en/captions.md#getting-word-timestamps-locally)). وللهجات مثل الدارجة، يعطي النموذجان `small` و`medium` توقيتًا صالحًا للاستخدام. راجع النص دائمًا: صحّح الكلمات في ملف JSON واترك الأوقات كما هي.
+تعمل أي أداة Whisper تكتب توقيت الكلمات. مثلًا faster-whisper بنموذج `small` متعدد اللغات على المعالج، مع `language='ar'` و`word_timestamps=True` (المثال في [النسخة الإنجليزية](../en/captions.md#getting-word-timestamps-locally)، وهو مثال لأدوات شائعة وليس جزءًا من العُدّة). وللهجات مثل الدارجة، استخدم نموذجًا متعدد اللغات مع `language='ar'`، وتختلف الدقة بحسب المتحدث والتسجيل، فراجع النص دائمًا: صحّح الكلمات في ملف JSON واترك الأوقات كما هي.
 
 ## نصائح
 
-- للفيديو العمودي، اجعل الكلمات في الصفحة ٣ أو ٤، والموضع `bottom`، كي تبقى الترجمة فوق واجهة المنصة.
-- استخدم `mode: reveal` للمقاطع القصيرة السريعة، و`highlight` للشروحات والمقابلات.
-- الخيار `highlight: color` أهدأ من `pill` حين تكون اللقطات مزدحمة.
+- للفيديو العمودي، اجعل الكلمات في الصفحة ٣ أو ٤، والموضع `bottom`، وافحص ذلك بالخيار `--guides`.
+- استخدم `reveal` أو `pill` للمقاطع القصيرة السريعة، و`underline` أو `color` للشروحات والمقابلات.
+- استخدم `boxed` حين تكون اللقطات ساطعة أو مزدحمة.
 
 </div>

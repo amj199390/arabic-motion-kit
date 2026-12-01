@@ -9,7 +9,14 @@
       "set": ["background=\"theme\""],
       "out": "2-lower-third.png"
     },
-    {"template": "KineticCaptions", "theme": "ink", "out": "3-captions.png", "frame": 100},
+    {
+      "template": "KineticCaptions",
+      "theme": "ink",
+      "captions": "../examples/captions/sample-darija.srt",
+      "set": ["style=\"karaoke\""],
+      "out": "3-captions.png",
+      "frame": 182
+    },
     {"template": "QuoteCard", "theme": "sand", "out": "4-quote.png"},
     {"template": "StatCounter", "out": "5-stat.png"},
     {
@@ -23,6 +30,7 @@
       "kind": "video",
       "preset": "standard",
       "format": "portrait",
+      "set": ["style=\"karaoke\""],
       "out": "captions.mp4"
     }
   ]

@@ -28,6 +28,7 @@ npm run test:render    # end-to-end renders (about a minute)
 - **Arabic correctness comes first.** Read the rules in [docs/en/templates.md](docs/en/templates.md#writing-your-own-template). Never animate Arabic letter by letter without `splitArabicLetters`. Always set `dir` on word containers.
 - **CPU-friendly.** Templates are CSS/SVG. Avoid WebGL, heavy blur filters on full-frame layers, and per-frame canvas work, unless they are optional.
 - **No network at render time.** Fonts and assets must be bundled or provided by the user.
+- **Fonts.** After upgrading a `@fontsource` package, run `npm run fonts:coverage` and commit the regenerated `src/theme/font-coverage.ts`; a unit test fails if it is out of date. New templates should pass their texts through `withFontsFor` so letters a font lacks (such as the Darija ڭ) never fall back inside a word.
 - **Type everything.** Strict TypeScript, Zod schemas for template props, no `any`.
 - **Tests.** Pure logic goes in `src/core` with unit tests. New templates need an example props file (validated by the tests) and are rendered by the render tests automatically.
 - **Docs in both languages.** If you change behaviour, update `docs/en` and, if you can, `docs/ar`. If you can't write Arabic, say so in the PR and a maintainer will help.

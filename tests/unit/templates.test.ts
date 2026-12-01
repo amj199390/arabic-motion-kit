@@ -31,6 +31,7 @@ const title: TitleRevealProps = {
   title: 'عنوان *قصير*',
   subtitle: '',
   align: 'center',
+  animation: 'words',
   pattern: true,
   holdSeconds: 2,
 };

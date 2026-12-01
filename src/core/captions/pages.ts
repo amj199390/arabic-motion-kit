@@ -1,4 +1,4 @@
-import {detectDirection, type Direction} from '../arabic/direction';
+import {detectDirection, firstStrongDirection, type Direction} from '../arabic/direction';
 import type {Caption} from './types';
 
 export type PageWord = {
@@ -28,6 +28,11 @@ export type PageOptions = {
   readonly lingerMs?: number;
   /** Start a new page after sentence-ending punctuation (. ! ? ؟ …). Default `true`. */
   readonly breakOnPunctuation?: boolean;
+  /**
+   * Direction of the transcript as a whole, used for pages that mix scripts.
+   * Default: detected from all words.
+   */
+  readonly baseDirection?: Direction;
 };
 
 const SENTENCE_END = /[.!?\u061F\u2026\u06D4]$/u;
@@ -79,17 +84,25 @@ export const buildCaptionPages = (
   }
   if (current.length > 0) groups.push(current);
 
+  // Code-switching (Darija with French, Arabic with English): a page that mixes both
+  // scripts belongs to the surrounding sentence, so it takes the transcript's direction.
+  // A page written entirely in one script keeps its own.
+  const baseDirection = options.baseDirection ?? detectDirection(sorted.map((c) => c.text.trim()));
+
   return groups.map((words, i) => {
     const first = words[0] as PageWord;
     const last = words[words.length - 1] as PageWord;
     const nextStart = groups[i + 1]?.[0]?.startMs ?? Number.POSITIVE_INFINITY;
     const texts = words.map((w) => w.text);
+    const mixed =
+      texts.some((t) => firstStrongDirection(t) === 'rtl') &&
+      texts.some((t) => firstStrongDirection(t) === 'ltr');
     return {
       startMs: first.startMs,
       endMs: Math.max(last.endMs, Math.min(nextStart, last.endMs + lingerMs)),
       words,
       text: texts.join(' '),
-      direction: detectDirection(texts),
+      direction: mixed ? baseDirection : detectDirection(texts, baseDirection),
     };
   });
 };

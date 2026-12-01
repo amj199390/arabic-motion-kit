@@ -1,6 +1,7 @@
 /**
  * Colour and type presets. React-free so the CLI can validate props without a browser.
  */
+import {missingArabicGlyphs} from './font-coverage';
 
 export const fontFamilies = [
   'Cairo',
@@ -155,6 +156,64 @@ const parseHex = (hex: string): [number, number, number] | null => {
   return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 };
 
-/** CSS font-family value with sensible Arabic fallbacks. */
+/** CSS font-family value. Noto Kufi Arabic covers the whole Arabic block, so it is the fallback. */
 export const fontStack = (family: FontFamily): string =>
-  `"${family}", "Cairo", "Noto Kufi Arabic", sans-serif`;
+  `"${family}", "Noto Kufi Arabic", sans-serif`;
+
+const missingSets: Record<FontFamily, ReadonlySet<number>> = {
+  Cairo: new Set(missingArabicGlyphs.Cairo),
+  Tajawal: new Set(missingArabicGlyphs.Tajawal),
+  Amiri: new Set(missingArabicGlyphs.Amiri),
+  'Noto Kufi Arabic': new Set(missingArabicGlyphs['Noto Kufi Arabic']),
+  'IBM Plex Sans Arabic': new Set(missingArabicGlyphs['IBM Plex Sans Arabic']),
+};
+
+/** True when `family` has a glyph for every Arabic-block character in `text`. */
+export const fontCovers = (family: FontFamily, text: string): boolean => {
+  const missing = missingSets[family];
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= 0x0600 && cp <= 0x06ff && missing.has(cp)) return false;
+  }
+  return true;
+};
+
+/** Closest families to fall back to, by style. */
+const FALLBACKS: Record<FontFamily, readonly FontFamily[]> = {
+  Cairo: ['Noto Kufi Arabic', 'IBM Plex Sans Arabic'],
+  Tajawal: ['Noto Kufi Arabic', 'IBM Plex Sans Arabic'],
+  'IBM Plex Sans Arabic': ['Noto Kufi Arabic'],
+  'Noto Kufi Arabic': ['IBM Plex Sans Arabic'],
+  Amiri: ['Noto Kufi Arabic'],
+};
+
+/**
+ * The family to draw `text` with: `preferred` when it has every letter used,
+ * otherwise the closest family that does. Example: Cairo and Tajawal have no ڭ
+ * (the Moroccan g), so Darija text with ڭ switches to Noto Kufi Arabic.
+ *
+ * A browser would otherwise fall back per glyph, drawing one letter of a word in
+ * another font, which breaks the joins around it.
+ */
+export const resolveFontFamily = (preferred: FontFamily, text: string): FontFamily => {
+  if (fontCovers(preferred, text)) return preferred;
+  return FALLBACKS[preferred].find((f) => fontCovers(f, text)) ?? preferred;
+};
+
+/**
+ * Theme whose heading, body and display fonts can draw every text of a composition.
+ * Pass all the texts the composition shows, so every role switches consistently.
+ */
+export const withFontsFor = (theme: Theme, texts: readonly string[]): Theme => {
+  const all = texts.join(' ');
+  const fix = (spec: FontSpec): FontSpec => ({
+    ...spec,
+    family: resolveFontFamily(spec.family, all),
+  });
+  return {
+    ...theme,
+    heading: fix(theme.heading),
+    body: fix(theme.body),
+    display: fix(theme.display),
+  };
+};

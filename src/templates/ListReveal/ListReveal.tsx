@@ -8,7 +8,7 @@ import {detectDirection, type Direction} from '../../core/arabic/direction';
 import {formatNumber} from '../../core/arabic/digits';
 import {parseEmphasis} from '../../core/arabic/emphasis';
 import {cleanText} from '../../core/arabic/normalize';
-import {fontStack, resolveTheme, type Theme} from '../../theme/themes';
+import {fontStack, resolveTheme, withFontsFor, type Theme} from '../../theme/themes';
 import {exitFrames} from '../common';
 import {listRevealTiming, type ListRevealProps} from './schema';
 
@@ -101,13 +101,14 @@ const Item: React.FC<{
 
 export const ListReveal: React.FC<ListRevealProps> = (props) => {
   const {fps} = useVideoConfig();
-  const {u, isPortrait, safe, width} = useLayout();
-  const theme = resolveTheme(props.theme, props.accentColor);
+  const {u, isPortrait, contentWidth, safePadding} = useLayout();
   const timing = listRevealTiming(props, fps);
 
   const title = parseEmphasis(cleanText(props.title));
   const items = props.items.map((item) => cleanText(item)).filter(Boolean);
-  const dir = detectDirection([title.map((w) => w.text).join(' '), ...items].join(' '));
+  const titleText = title.map((w) => w.text).join(' ');
+  const theme = withFontsFor(resolveTheme(props.theme, props.accentColor), [titleText, ...items]);
+  const dir = detectDirection([titleText, ...items].join(' '));
   const itemSize = (isPortrait ? 52 : items.length > 5 ? 44 : 50) * u;
 
   return (
@@ -117,14 +118,15 @@ export const ListReveal: React.FC<ListRevealProps> = (props) => {
           dir={dir}
           style={{
             justifyContent: 'center',
-            alignItems: 'flex-start',
-            padding: `${safe.top}px ${safe.x}px ${safe.bottom}px`,
+            // Wide frames: centre the list block (its lines stay aligned to the reading side).
+            alignItems: isPortrait ? 'flex-start' : 'center',
+            padding: safePadding,
           }}
         >
           <div
             dir={dir}
             style={{
-              maxWidth: width - safe.x * 2,
+              maxWidth: isPortrait ? contentWidth : Math.min(contentWidth, 1280 * u),
               display: 'flex',
               flexDirection: 'column',
               gap: (isPortrait ? 44 : 34) * u,

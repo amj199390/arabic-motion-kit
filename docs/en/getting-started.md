@@ -63,6 +63,10 @@ npm run studio
 
 Remotion Studio opens in the browser. Pick a composition in the sidebar, change props in the right panel and scrub the timeline. Studio uses the same settings as the CLI (see `remotion.config.ts`).
 
+Prop edits in Studio are **saved into `src/Root.tsx`** as the new defaults. Review them with `git diff` and undo with `git checkout src/Root.tsx` if you only wanted to experiment.
+
+To see the platform safe areas while you work, start Studio with `REMOTION_AMK_GUIDES=1` (PowerShell: `$env:REMOTION_AMK_GUIDES=1; npm run studio`), or render a still with `--guides`.
+
 ## 5. Choose formats, themes and quality
 
 | Option     | Values                                                                                  |
@@ -85,14 +89,15 @@ npm run amk -- render LowerThird --transparent --codec vp9
 
 ## Troubleshooting
 
-| Symptom                          | Fix                                                                                                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Unknown prop for …`             | The prop name is misspelled. `amk list <template>` shows the valid names.                                                                       |
-| `Invalid props for …`            | A value breaks a rule (empty title, unknown theme…). The message names the prop.                                                                |
-| Blank or black frames            | Add `--gl swangle` (software OpenGL). Rare, depends on the graphics driver.                                                                     |
-| Chrome not found / wrong browser | Set `AMK_BROWSER_EXECUTABLE` to the full path of `chrome.exe` or `msedge.exe`. Set `AMK_USE_SYSTEM_BROWSER=0` to let Remotion download its own. |
-| Machine becomes unresponsive     | Lower `--concurrency` (try 2) and use `--preset draft` while iterating.                                                                         |
-| Arabic shows in the wrong font   | Use one of the bundled families; others fall back to what the system has.                                                                       |
-| Full error stack needed          | Set `AMK_DEBUG=1`.                                                                                                                              |
+| Symptom                                      | Fix                                                                                                                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Unknown prop for …`                         | The prop name is misspelled. `amk list <template>` shows the valid names.                                                                                                    |
+| `Invalid props for …`                        | A value breaks a rule (empty title, unknown theme…). The message names the prop.                                                                                             |
+| Blank or black frames                        | Add `--gl swangle` (software OpenGL). Rare, depends on the graphics driver.                                                                                                  |
+| Chrome not found / wrong browser             | Set `AMK_BROWSER_EXECUTABLE` to the full path of `chrome.exe` or `msedge.exe`. Set `AMK_USE_SYSTEM_BROWSER=0` to let Remotion download its own.                              |
+| Machine becomes unresponsive                 | Lower `--concurrency` to 1 and use `--preset draft` while iterating.                                                                                                         |
+| A title uses a different font than the theme | Expected when the text contains a letter the theme font lacks (for example ڭ in Cairo): the kit switches to a font that has it. See [Arabic & Darija](arabic-and-darija.md). |
+| «٣٠» appears where you wrote «· ٣»           | The Arabic zero is a dot. Do not put a middle dot next to Arabic-Indic digits; use a comma or a dash.                                                                        |
+| Full error stack needed                      | Set `AMK_DEBUG=1`.                                                                                                                                                           |
 
 Next: [Templates](templates.md) · [Captions](captions.md) · [CLI](cli.md) · [Performance](performance.md)

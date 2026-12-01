@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition, Folder} from 'remotion';
+import {withSafeAreaGuides} from './components/SafeAreaGuides';
 import './theme/fonts';
 import {KineticCaptions} from './templates/KineticCaptions/KineticCaptions';
 import {
@@ -17,6 +18,14 @@ import {calculateStatCounterMetadata, statCounterSchema} from './templates/StatC
 import {TitleReveal} from './templates/TitleReveal/TitleReveal';
 import {calculateTitleRevealMetadata, titleRevealSchema} from './templates/TitleReveal/schema';
 
+/** Each template, with the optional safe-area overlay (amk still --guides). */
+const TitleRevealWithGuides = withSafeAreaGuides(TitleReveal);
+const QuoteCardWithGuides = withSafeAreaGuides(QuoteCard);
+const LowerThirdWithGuides = withSafeAreaGuides(LowerThird);
+const KineticCaptionsWithGuides = withSafeAreaGuides(KineticCaptions);
+const StatCounterWithGuides = withSafeAreaGuides(StatCounter);
+const ListRevealWithGuides = withSafeAreaGuides(ListReveal);
+
 /**
  * Every template is one composition. Width, height and duration come from
  * `calculateMetadata`, driven by the `format` prop and the content, so the
@@ -28,7 +37,7 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Titles">
         <Composition
           id="TitleReveal"
-          component={TitleReveal}
+          component={TitleRevealWithGuides}
           schema={titleRevealSchema}
           calculateMetadata={calculateTitleRevealMetadata}
           durationInFrames={150}
@@ -42,13 +51,14 @@ export const RemotionRoot: React.FC = () => {
             title: 'اصنع *فيديو عربيًا* احترافيًا بسطر واحد',
             subtitle: 'قوالب حركة مفتوحة المصدر تُكتب من اليمين إلى اليسار',
             align: 'center' as const,
+            animation: 'words' as const,
             pattern: true,
             holdSeconds: 2.5,
           }}
         />
         <Composition
           id="QuoteCard"
-          component={QuoteCard}
+          component={QuoteCardWithGuides}
           schema={quoteCardSchema}
           calculateMetadata={calculateQuoteCardMetadata}
           durationInFrames={150}
@@ -69,7 +79,7 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Overlays">
         <Composition
           id="LowerThird"
-          component={LowerThird}
+          component={LowerThirdWithGuides}
           schema={lowerThirdSchema}
           calculateMetadata={calculateLowerThirdMetadata}
           durationInFrames={150}
@@ -88,7 +98,7 @@ export const RemotionRoot: React.FC = () => {
         />
         <Composition
           id="KineticCaptions"
-          component={KineticCaptions}
+          component={KineticCaptionsWithGuides}
           schema={kineticCaptionsSchema}
           calculateMetadata={calculateKineticCaptionsMetadata}
           durationInFrames={210}
@@ -98,8 +108,7 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{
             format: 'portrait' as const,
             theme: 'midnight' as const,
-            mode: 'highlight' as const,
-            highlight: 'pill' as const,
+            style: 'pill' as const,
             position: 'bottom' as const,
             maxWordsPerPage: 4,
             maxCharsPerPage: 26,
@@ -108,20 +117,104 @@ export const RemotionRoot: React.FC = () => {
             audioSrc: '',
             tailSeconds: 0.6,
             captions: [
-              {text: 'مرحبًا', startMs: 0, endMs: 450, timestampMs: 225, confidence: null},
-              {text: ' بكم', startMs: 450, endMs: 800, timestampMs: 625, confidence: null},
-              {text: ' في', startMs: 800, endMs: 1000, timestampMs: 900, confidence: null},
-              {text: ' عُدّة', startMs: 1000, endMs: 1450, timestampMs: 1225, confidence: null},
-              {text: ' الحركة', startMs: 1450, endMs: 1950, timestampMs: 1700, confidence: null},
-              {text: ' العربية.', startMs: 1950, endMs: 2600, timestampMs: 2275, confidence: null},
-              {text: ' اكتب', startMs: 2900, endMs: 3250, timestampMs: 3075, confidence: null},
-              {text: ' نصّك،', startMs: 3250, endMs: 3700, timestampMs: 3475, confidence: null},
-              {text: ' واختر', startMs: 3800, endMs: 4200, timestampMs: 4000, confidence: null},
-              {text: ' القالب،', startMs: 4200, endMs: 4750, timestampMs: 4475, confidence: null},
-              {text: ' ودع', startMs: 4850, endMs: 5100, timestampMs: 4975, confidence: null},
-              {text: ' الحاسوب', startMs: 5100, endMs: 5600, timestampMs: 5350, confidence: null},
-              {text: ' يُكمل', startMs: 5600, endMs: 5950, timestampMs: 5775, confidence: null},
-              {text: ' الباقي.', startMs: 5950, endMs: 6600, timestampMs: 6275, confidence: null},
+              {
+                text: 'مرحبًا',
+                startMs: 0,
+                endMs: 450,
+                timestampMs: 225,
+                confidence: null,
+              },
+              {
+                text: ' بكم',
+                startMs: 450,
+                endMs: 800,
+                timestampMs: 625,
+                confidence: null,
+              },
+              {
+                text: ' في',
+                startMs: 800,
+                endMs: 1000,
+                timestampMs: 900,
+                confidence: null,
+              },
+              {
+                text: ' عُدّة',
+                startMs: 1000,
+                endMs: 1450,
+                timestampMs: 1225,
+                confidence: null,
+              },
+              {
+                text: ' الحركة',
+                startMs: 1450,
+                endMs: 1950,
+                timestampMs: 1700,
+                confidence: null,
+              },
+              {
+                text: ' العربية.',
+                startMs: 1950,
+                endMs: 2600,
+                timestampMs: 2275,
+                confidence: null,
+              },
+              {
+                text: ' اكتب',
+                startMs: 2900,
+                endMs: 3250,
+                timestampMs: 3075,
+                confidence: null,
+              },
+              {
+                text: ' نصّك،',
+                startMs: 3250,
+                endMs: 3700,
+                timestampMs: 3475,
+                confidence: null,
+              },
+              {
+                text: ' واختر',
+                startMs: 3800,
+                endMs: 4200,
+                timestampMs: 4000,
+                confidence: null,
+              },
+              {
+                text: ' القالب،',
+                startMs: 4200,
+                endMs: 4750,
+                timestampMs: 4475,
+                confidence: null,
+              },
+              {
+                text: ' ودع',
+                startMs: 4850,
+                endMs: 5100,
+                timestampMs: 4975,
+                confidence: null,
+              },
+              {
+                text: ' الحاسوب',
+                startMs: 5100,
+                endMs: 5600,
+                timestampMs: 5350,
+                confidence: null,
+              },
+              {
+                text: ' يُكمل',
+                startMs: 5600,
+                endMs: 5950,
+                timestampMs: 5775,
+                confidence: null,
+              },
+              {
+                text: ' الباقي.',
+                startMs: 5950,
+                endMs: 6600,
+                timestampMs: 6275,
+                confidence: null,
+              },
             ],
           }}
         />
@@ -129,7 +222,7 @@ export const RemotionRoot: React.FC = () => {
       <Folder name="Data">
         <Composition
           id="StatCounter"
-          component={StatCounter}
+          component={StatCounterWithGuides}
           schema={statCounterSchema}
           calculateMetadata={calculateStatCounterMetadata}
           durationInFrames={150}
@@ -155,7 +248,7 @@ export const RemotionRoot: React.FC = () => {
         />
         <Composition
           id="ListReveal"
-          component={ListReveal}
+          component={ListRevealWithGuides}
           schema={listRevealSchema}
           calculateMetadata={calculateListRevealMetadata}
           durationInFrames={180}

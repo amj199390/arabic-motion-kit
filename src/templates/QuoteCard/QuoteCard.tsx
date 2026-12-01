@@ -8,7 +8,7 @@ import {detectDirection} from '../../core/arabic/direction';
 import {parseEmphasis} from '../../core/arabic/emphasis';
 import {cleanText} from '../../core/arabic/normalize';
 import {fitFontSize} from '../../core/arabic/split';
-import {fontStack, resolveTheme, type Theme} from '../../theme/themes';
+import {fontStack, resolveTheme, withFontsFor, type Theme} from '../../theme/themes';
 import {exitFrames} from '../common';
 import {quoteCardTiming, type QuoteCardProps} from './schema';
 
@@ -53,16 +53,16 @@ const QuoteMark: React.FC<{
 
 export const QuoteCard: React.FC<QuoteCardProps> = (props) => {
   const {fps} = useVideoConfig();
-  const {u, isPortrait, safe, width} = useLayout();
-  const theme = resolveTheme(props.theme, props.accentColor);
+  const {u, isPortrait, contentWidth, safePadding} = useLayout();
   const timing = quoteCardTiming(props, fps);
 
   const words = parseEmphasis(cleanText(props.quote));
   const plain = words.map((w) => w.text).join(' ');
   const author = cleanText(props.author);
   const source = cleanText(props.source);
+  const theme = withFontsFor(resolveTheme(props.theme, props.accentColor), [plain, author, source]);
   const dir = detectDirection(plain);
-  const maxWidth = Math.min(width - safe.x * 2, (isPortrait ? 920 : 1400) * u);
+  const maxWidth = Math.min(contentWidth, (isPortrait ? 920 : 1400) * u);
 
   const quoteSize = fitFontSize({
     text: plain,
@@ -80,7 +80,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = (props) => {
           style={{
             justifyContent: 'center',
             alignItems: 'center',
-            padding: `${safe.top}px ${safe.x}px ${safe.bottom}px`,
+            padding: safePadding,
           }}
         >
           <div

@@ -53,7 +53,7 @@ export const templates: readonly TemplateInfo[] = [
     title: 'Kinetic captions',
     titleAr: 'ترجمة متحركة',
     description:
-      'Word-by-word captions from SRT, VTT or Whisper JSON, with highlight or reveal modes.',
+      'Word-by-word captions from SRT, VTT or Whisper JSON in six styles (pill, karaoke, underline, color, boxed, reveal).',
     schema: kineticCaptionsSchema,
     defaultFormat: 'portrait',
     transparentProp: {key: 'background', value: 'transparent'},

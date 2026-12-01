@@ -3,6 +3,10 @@ import {captionsEndMs} from '../../core/captions/pages';
 import {captionsSchema} from '../../core/captions/types';
 import {accentColorSchema, formatSchema, makeCalculateMetadata, sec, themeSchema} from '../common';
 
+/** Animated caption presets. */
+export const captionStyles = ['pill', 'karaoke', 'underline', 'color', 'boxed', 'reveal'] as const;
+export type CaptionStyle = (typeof captionStyles)[number];
+
 export const kineticCaptionsSchema = z.object({
   format: formatSchema,
   theme: themeSchema,
@@ -10,12 +14,11 @@ export const kineticCaptionsSchema = z.object({
   captions: captionsSchema.describe(
     'Word-level captions (Remotion Caption format). Create them with `amk captions`',
   ),
-  mode: z
-    .enum(['highlight', 'reveal'])
+  style: z
+    .enum(captionStyles)
     .describe(
-      'highlight = whole page visible, spoken word marked; reveal = words appear as spoken',
+      'pill = accent box on the spoken word · karaoke = accent fills each word from the reading side · underline = bar under the spoken word · color = spoken word in accent · boxed = page on a solid plate · reveal = words appear as spoken',
     ),
-  highlight: z.enum(['pill', 'color']),
   position: z.enum(['bottom', 'center', 'top']),
   maxWordsPerPage: z.number().int().min(1).max(12),
   maxCharsPerPage: z.number().int().min(6).max(80),

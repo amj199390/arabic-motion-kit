@@ -243,6 +243,7 @@ addPropsOptions(
     parseFloat,
   )
   .addOption(new Option('--gl <renderer>', 'Chrome OpenGL backend').choices([...GL_RENDERERS]))
+  .option('--guides', 'draw the safe-area overlay (for checking placement only)')
   .option('--no-verify', 'skip the FFprobe check of the result')
   .addHelpText(
     'after',
@@ -266,6 +267,7 @@ Examples:
           frames?: [number, number];
           scale?: number;
           gl?: OpenGlRenderer;
+          guides?: boolean;
           verify: boolean;
         },
       ) => {
@@ -294,6 +296,7 @@ Examples:
           frameRange: o.frames,
           scale: o.scale,
           gl: o.gl,
+          guides: o.guides,
           verify: o.verify,
           serveUrl,
           onProgress: (p) =>
@@ -333,6 +336,7 @@ addPropsOptions(
   .option('--scale <factor>', 'resolution multiplier, e.g. 0.5', parseFloat)
   .option('--transparent', 'transparent background where the template supports it')
   .addOption(new Option('--gl <renderer>', 'Chrome OpenGL backend').choices([...GL_RENDERERS]))
+  .option('--guides', 'draw the safe-area overlay to check text placement')
   .action(
     action(
       async (
@@ -343,6 +347,7 @@ addPropsOptions(
           scale?: number;
           transparent?: boolean;
           gl?: OpenGlRenderer;
+          guides?: boolean;
         },
       ) => {
         const info = requireTemplate(id);
@@ -357,6 +362,7 @@ addPropsOptions(
           scale: o.scale,
           transparent: o.transparent,
           gl: o.gl,
+          guides: o.guides,
           serveUrl,
         });
         console.log(
@@ -476,6 +482,7 @@ program
                 output: job.out,
                 frame: job.frame,
                 transparent: job.transparent,
+                guides: job.guides,
                 serveUrl,
                 browser,
               });
@@ -496,6 +503,7 @@ program
                 preset: job.preset ?? o.preset ?? 'standard',
                 codec: job.codec,
                 transparent: job.transparent,
+                guides: job.guides,
                 concurrency: o.concurrency,
                 serveUrl,
                 browser,

@@ -49,7 +49,17 @@ Words are added to a page until one of these happens:
 3. the previous word ends a sentence (`.` `!` `?` `؟` `…`);
 4. the previous caption has `pageBreakAfter: true` (set at the end of every SRT/VTT cue and Whisper segment).
 
-A page stays on screen 500 ms after its last word, unless the next page starts first. Each page's direction is detected from its words, so an English sentence inside an Arabic video lays out left to right.
+A page appears on the exact frame its first word starts and stays 500 ms after its last word, unless the next page starts first. The render tests check both edges against the sample SRT.
+
+Each page's direction comes from its words: a page entirely in English or French lays out left to right. A page that mixes scripts, as in Darija/French code-switching (`حتى les mots`), follows the direction of the whole transcript, so Arabic readers start it from the right.
+
+## Styles
+
+Set `style` to one of `pill` (default), `karaoke`, `underline`, `color`, `boxed` or `reveal`. The [templates guide](templates.md#kineticcaptions--ترجمة-متحركة) describes each one. Try them all on the Darija sample:
+
+```bash
+npm run amk -- still KineticCaptions --captions examples/captions/sample-darija.srt --set style=karaoke --frame 182
+```
 
 ## Render
 
@@ -67,7 +77,7 @@ npm run amk -- render KineticCaptions --props talk.captions.json --video broll.m
 npm run amk -- render KineticCaptions --props talk.captions.json --transparent --codec vp9
 
 # Straight from an SRT, without the intermediate file
-npm run amk -- render KineticCaptions --captions talk.srt --format portrait --set mode=reveal
+npm run amk -- render KineticCaptions --captions talk.srt --format portrait --set style=reveal
 ```
 
 Local media given with `--video`/`--audio`, or set as `videoSrc`/`audioSrc` in a props file, is copied into `public/.amk-media/` so the renderer can read it. That folder is ignored by git.
@@ -92,11 +102,11 @@ json.dump({'segments': [{'start': s.start, 'end': s.end, 'text': s.text,
 ./whisper-cli -m models/ggml-small.bin -l ar -oj -f talk.wav
 ```
 
-For dialects such as Darija, Whisper's `small` or `medium` multilingual models with `language='ar'` give usable word timings. Always proofread the text: fix the words in the JSON and keep the times.
+These commands are examples of common tools, not part of this kit. For dialects such as Darija, use a multilingual model (never an English-only `.en` model) with `language='ar'`. Transcription quality varies with the speaker and the recording, so always proofread: fix the words in the JSON and keep the times. See [Arabic & Darija](arabic-and-darija.md).
 
 ## Tips
 
-- Portrait videos: `maxWordsPerPage` 3–4 and `position: bottom` keep captions above the platform interface.
-- Use `mode: reveal` for punchy short-form edits, and `highlight` for talking heads and tutorials.
-- `highlight: color` is quieter than `pill` when the footage is busy.
-- Captions longer than a few minutes render fine. Split very long talks into chapters to keep each render short.
+- Portrait videos: `maxWordsPerPage` 3–4 and `position: bottom` keep captions above the platform interface. Check with `--guides`.
+- Use `reveal` or `pill` for punchy short-form edits, and `underline` or `color` for talking heads and tutorials.
+- Use `boxed` when the footage is bright or busy; it keeps text readable without relying on a shadow.
+- Long transcripts work the same way; render time grows with length (about 2 minutes per 30 seconds at `standard` on the reference laptop). Use `--preset draft` to proofread first.

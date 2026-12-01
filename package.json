@@ -45,6 +45,8 @@
     "studio": "remotion studio",
     "amk": "tsx src/cli/index.ts",
     "doctor": "tsx src/cli/index.ts doctor",
+    "build": "remotion bundle --out-dir dist/bundle",
+    "fonts:coverage": "tsx scripts/generate-font-coverage.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

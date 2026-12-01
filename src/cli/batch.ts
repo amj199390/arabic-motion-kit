@@ -24,6 +24,7 @@ export const batchJobSchema = z.object({
   preset: z.enum(presetNames).optional(),
   codec: z.enum(codecNames).optional(),
   transparent: z.boolean().optional(),
+  guides: z.boolean().optional(),
 });
 
 export type BatchJob = z.infer<typeof batchJobSchema>;

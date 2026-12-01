@@ -4,26 +4,144 @@ import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from
 import {useLayout} from '../../components/layout';
 import {resolveMediaSrc} from '../../components/media';
 import {Stage} from '../../components/Stage';
+import type {Direction} from '../../core/arabic/direction';
 import {
   buildCaptionPages,
   findActivePage,
   findActiveWordIndex,
   type CaptionPage,
+  type PageWord,
 } from '../../core/captions/pages';
 import {msToFrames} from '../../core/timing';
-import {fontStack, resolveTheme, type Theme} from '../../theme/themes';
-import type {KineticCaptionsProps} from './schema';
+import {fontStack, resolveTheme, withFontsFor, type Theme} from '../../theme/themes';
+import type {CaptionStyle, KineticCaptionsProps} from './schema';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+/** Words not yet spoken are dimmed in every style except `reveal`, where they are hidden. */
+const FUTURE_OPACITY = 0.5;
+
+type WordState = 'future' | 'active' | 'past';
+
+const CaptionWord: React.FC<{
+  readonly word: PageWord;
+  readonly state: WordState;
+  readonly captionStyle: CaptionStyle;
+  readonly theme: Theme;
+  readonly dir: Direction;
+}> = ({word, state, captionStyle, theme, dir}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const timeMs = (frame / fps) * 1000;
+  const wordStart = msToFrames(word.startMs, fps);
+  const pop = spring({
+    frame: frame - wordStart,
+    fps,
+    config: {damping: 14, stiffness: 180},
+    durationInFrames: Math.round(0.3 * fps),
+  });
+  // How far through its own duration the word is: drives the karaoke fill.
+  const progress =
+    state === 'past'
+      ? 1
+      : state === 'future'
+        ? 0
+        : interpolate(
+            timeMs,
+            [word.startMs, Math.max(word.startMs + 1, word.endMs)],
+            [0, 1],
+            clamp,
+          );
+  const active = state === 'active';
+
+  const base: React.CSSProperties = {
+    position: 'relative',
+    display: 'inline-block',
+    // Room for the pill, mostly given back by the negative margin so words stay close.
+    padding: '0 0.18em',
+    margin: '0 -0.12em',
+    borderRadius: '0.22em',
+    opacity: state === 'future' ? (captionStyle === 'reveal' ? 0 : FUTURE_OPACITY) : 1,
+  };
+
+  switch (captionStyle) {
+    case 'pill':
+      Object.assign(base, {
+        backgroundColor: active ? theme.accent : 'transparent',
+        color: active ? theme.onAccent : undefined,
+        textShadow: active ? 'none' : undefined,
+        scale: active ? String(0.88 + 0.12 * pop) : undefined,
+      });
+      break;
+    case 'color':
+    case 'boxed':
+      Object.assign(base, {
+        color: active ? theme.accent : undefined,
+        scale: active ? String(0.93 + 0.12 * pop) : undefined,
+      });
+      break;
+    case 'reveal':
+      Object.assign(base, {
+        color: active ? theme.accent : undefined,
+        scale: state === 'future' ? undefined : String(0.8 + 0.2 * pop),
+      });
+      break;
+    case 'underline':
+    case 'karaoke':
+      break;
+  }
+
+  // Clip from the side where reading starts: right for Arabic, left for Latin.
+  const fillClip =
+    dir === 'rtl'
+      ? `inset(-60% -20% -60% ${(1 - progress) * 100}%)`
+      : `inset(-60% ${(1 - progress) * 100}% -60% -20%)`;
+
+  return (
+    <span dir="auto" style={base}>
+      {word.text}
+      {captionStyle === 'karaoke' && progress > 0 ? (
+        <span
+          aria-hidden
+          dir="auto"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            padding: '0 0.18em',
+            color: theme.accent,
+            clipPath: fillClip,
+          }}
+        >
+          {word.text}
+        </span>
+      ) : null}
+      {captionStyle === 'underline' && active ? (
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            left: '0.18em',
+            right: '0.18em',
+            bottom: '0.14em',
+            height: '0.09em',
+            borderRadius: '0.09em',
+            backgroundColor: theme.accent,
+            transformOrigin: dir === 'rtl' ? 'right center' : 'left center',
+            scale: `${spring({frame: frame - wordStart, fps, config: {damping: 200}, durationInFrames: Math.round(0.2 * fps)})} 1`,
+          }}
+        />
+      ) : null}
+    </span>
+  );
+};
 
 const PageView: React.FC<{
   readonly page: CaptionPage;
   readonly theme: Theme;
-  readonly mode: KineticCaptionsProps['mode'];
-  readonly highlight: KineticCaptionsProps['highlight'];
+  readonly captionStyle: CaptionStyle;
   readonly fontSize: number;
   readonly shadow: boolean;
-}> = ({page, theme, mode, highlight, fontSize, shadow}) => {
+}> = ({page, theme, captionStyle, fontSize, shadow}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const timeMs = (frame / fps) * 1000;
@@ -31,13 +149,16 @@ const PageView: React.FC<{
   const endFrame = msToFrames(page.endMs, fps);
   const active = findActiveWordIndex(page, timeMs);
 
-  const enter = spring({
+  // Visible from its very first frame (half opacity), fully in after 3 frames, so captions are never late.
+  const enter = interpolate(frame - startFrame, [0, 3], [0.5, 1], clamp);
+  const grow = spring({
     frame: frame - startFrame,
     fps,
     config: {damping: 200},
     durationInFrames: Math.round(0.25 * fps),
   });
-  const leave = interpolate(frame, [endFrame - 4, endFrame], [1, 0], clamp);
+  const leave = interpolate(frame, [endFrame - 3, endFrame], [1, 0], clamp);
+  const boxed = captionStyle === 'boxed';
 
   return (
     <div
@@ -51,55 +172,32 @@ const PageView: React.FC<{
         lineHeight: 1.5,
         color: theme.text,
         // A tight shadow for crisp edges plus a soft one for contrast on bright footage.
-        textShadow: shadow
-          ? '0 0.02em 0.05em rgba(0, 0, 0, 0.75), 0 0.05em 0.3em rgba(0, 0, 0, 0.6)'
+        textShadow:
+          shadow && !boxed
+            ? '0 0.02em 0.05em rgba(0, 0, 0, 0.75), 0 0.05em 0.3em rgba(0, 0, 0, 0.6)'
+            : undefined,
+        backgroundColor: boxed
+          ? `color-mix(in srgb, ${theme.surface} 86%, transparent)`
           : undefined,
-        opacity: enter * leave,
-        scale: String(0.92 + 0.08 * enter),
+        padding: boxed ? '0.12em 0.5em' : undefined,
+        borderRadius: boxed ? '0.3em' : undefined,
+        boxShadow: boxed ? '0 0.1em 0.4em rgba(0, 0, 0, 0.25)' : undefined,
+        opacity: (captionStyle === 'reveal' ? 1 : enter) * leave,
+        scale: String(0.94 + 0.06 * grow),
       }}
     >
-      {page.words.map((word, i) => {
-        const wordStart = msToFrames(word.startMs, fps);
-        const pop = spring({
-          frame: frame - wordStart,
-          fps,
-          config: {damping: 14, stiffness: 180},
-          durationInFrames: Math.round(0.3 * fps),
-        });
-        const isActive = i === active;
-        const started = word.startMs <= timeMs;
-        const pill = highlight === 'pill' && isActive;
-        return (
-          <React.Fragment key={`${word.startMs}-${i}`}>
-            <span
-              dir="auto"
-              style={{
-                display: 'inline-block',
-                // Room for the highlight pill, mostly given back by the negative margin so words stay close.
-                padding: '0 0.18em',
-                margin: '0 -0.12em',
-                borderRadius: '0.22em',
-                backgroundColor: pill ? theme.accent : 'transparent',
-                color: pill
-                  ? theme.onAccent
-                  : isActive && highlight === 'color'
-                    ? theme.accent
-                    : undefined,
-                textShadow: pill ? 'none' : undefined,
-                opacity: mode === 'reveal' ? (started ? 1 : 0) : started ? 1 : 0.55,
-                scale: isActive
-                  ? String(0.88 + 0.12 * pop + (highlight === 'color' ? 0.05 : 0))
-                  : mode === 'reveal' && started
-                    ? String(0.8 + 0.2 * pop)
-                    : undefined,
-              }}
-            >
-              {word.text}
-            </span>
-            {i < page.words.length - 1 ? ' ' : null}
-          </React.Fragment>
-        );
-      })}
+      {page.words.map((word, i) => (
+        <React.Fragment key={`${word.startMs}-${i}`}>
+          <CaptionWord
+            word={word}
+            state={i < active ? 'past' : i === active ? 'active' : 'future'}
+            captionStyle={captionStyle}
+            theme={theme}
+            dir={page.direction}
+          />
+          {i < page.words.length - 1 ? ' ' : null}
+        </React.Fragment>
+      ))}
     </div>
   );
 };
@@ -108,7 +206,14 @@ export const KineticCaptions: React.FC<KineticCaptionsProps> = (props) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {u, isPortrait, isSquare, safe} = useLayout();
-  const theme = resolveTheme(props.theme, props.accentColor);
+  const theme = useMemo(
+    () =>
+      withFontsFor(
+        resolveTheme(props.theme, props.accentColor),
+        props.captions.map((c) => c.text),
+      ),
+    [props.theme, props.accentColor, props.captions],
+  );
   const pages = useMemo(
     () =>
       buildCaptionPages(props.captions, {
@@ -132,14 +237,13 @@ export const KineticCaptions: React.FC<KineticCaptionsProps> = (props) => {
 
   const captionsLayer = (
     <AbsoluteFill
-      style={{alignItems: 'center', paddingLeft: safe.x, paddingRight: safe.x, ...position}}
+      style={{alignItems: 'center', paddingLeft: safe.left, paddingRight: safe.right, ...position}}
     >
       {page ? (
         <PageView
           page={page}
           theme={theme}
-          mode={props.mode}
-          highlight={props.highlight}
+          captionStyle={props.style}
           fontSize={fontSize}
           shadow={props.background !== 'theme'}
         />

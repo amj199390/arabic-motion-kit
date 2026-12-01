@@ -50,7 +50,8 @@ export const cleanText = (text: string, options: CleanTextOptions = {}): string 
 /**
  * Fold Arabic spelling variants for comparison only:
  * diacritics and tatweel removed, alef forms → ا, alef maqsura → ي,
- * Persian/Urdu yeh and kaf → Arabic forms, teh marbuta → ه, Arabic-Indic digits → ASCII.
+ * Persian/Urdu yeh and kaf → Arabic forms, Darija/Maghrebi ڭ گ ڤ ڢ ڧ پ چ → ك ف ق ب ج,
+ * teh marbuta → ه, Arabic-Indic digits → ASCII.
  */
 export const normalizeForMatching = (text: string): string => {
   let out = cleanText(text, {stripTatweel: true, stripDiacritics: true});
@@ -59,6 +60,12 @@ export const normalizeForMatching = (text: string): string => {
     .replace(/\u0649/g, 'ي')
     .replace(/[\u06CC\u06D0]/g, 'ي')
     .replace(/\u06A9/g, 'ك')
+    // Moroccan / Maghrebi letters used in Darija and loanwords: transcribers usually write the standard letter.
+    .replace(/[\u06AD\u06AF]/g, 'ك')
+    .replace(/[\u06A4\u06A2]/g, 'ف')
+    .replace(/\u06A7/g, 'ق')
+    .replace(/\u067E/g, 'ب')
+    .replace(/\u0686/g, 'ج')
     .replace(/\u0629/g, 'ه')
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));

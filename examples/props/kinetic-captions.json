@@ -1,8 +1,7 @@
 {
   "format": "portrait",
   "theme": "ink",
-  "mode": "reveal",
-  "highlight": "color",
+  "style": "karaoke",
   "position": "center",
   "maxWordsPerPage": 3,
   "maxCharsPerPage": 22,

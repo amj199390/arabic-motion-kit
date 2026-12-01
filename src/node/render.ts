@@ -127,10 +127,16 @@ export type RenderVideoOptions = {
   readonly scale?: number;
   /** Probe the result with FFprobe and fail on mismatches. Default true. */
   readonly verify?: boolean;
+  /** Draw the safe-area overlay (for checking placement, not for publishing). */
+  readonly guides?: boolean;
   readonly serveUrl?: string;
   readonly browser?: HeadlessBrowser;
   readonly onProgress?: (p: RenderProgress) => void;
 };
+
+/** Environment variables passed into the bundle. */
+const envFor = (guides: boolean | undefined): Record<string, string> =>
+  guides ? {REMOTION_AMK_GUIDES: '1'} : {};
 
 export type RenderVideoResult = {
   readonly output: string;
@@ -183,6 +189,7 @@ export const renderVideo = async (options: RenderVideoOptions): Promise<RenderVi
     serveUrl,
     composition,
     inputProps,
+    envVariables: envFor(options.guides),
     codec,
     outputLocation: output,
     overwrite: true,
@@ -238,7 +245,8 @@ export const renderVideo = async (options: RenderVideoOptions): Promise<RenderVi
     template: info.id,
     width: Math.round(composition.width * scale),
     height: Math.round(composition.height * scale),
-    fps: composition.fps,
+    // Output frame rate: GIFs keep every second frame.
+    fps: composition.fps / everyNthFrame,
     frames,
     renderSeconds,
     framesPerSecond: frames / Math.max(0.001, renderSeconds),
@@ -257,6 +265,8 @@ export type RenderStillOptions = {
   readonly scale?: number;
   readonly transparent?: boolean;
   readonly gl?: OpenGlRenderer | null;
+  /** Draw the safe-area overlay. */
+  readonly guides?: boolean;
   readonly serveUrl?: string;
   readonly browser?: HeadlessBrowser;
 };
@@ -305,6 +315,7 @@ export const renderStillImage = async (
     serveUrl,
     composition,
     inputProps,
+    envVariables: envFor(options.guides),
     output,
     frame,
     imageFormat,
