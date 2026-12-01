@@ -1,0 +1,13 @@
+{
+  "format": "landscape",
+  "theme": "midnight",
+  "title": "خطوات *العمل*",
+  "items": [
+    "اكتب النص أو حمّل ملف الترجمة",
+    "اختر القالب والسمة والمقاس",
+    "صدّر الفيديو من سطر الأوامر"
+  ],
+  "numbering": "arabic",
+  "itemSeconds": 1,
+  "holdSeconds": 2.5
+}

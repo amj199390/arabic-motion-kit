@@ -1,0 +1,21 @@
+name: Idea or template request · فكرة أو قالب جديد
+description: Suggest a template, an option or an improvement · اقترح قالبًا أو خيارًا أو تحسينًا
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to make? · ماذا تريد أن تصنع؟
+      description: Describe the video or the workflow. A link to an example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could the kit help? · كيف يمكن للعُدّة أن تساعد؟
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution · المساهمة
+      options:
+        - label: I would like to help build this · أودّ المساعدة في تنفيذه

@@ -1,0 +1,37 @@
+name: Bug report · بلاغ عن مشكلة
+description: Something renders wrongly or a command fails · شيء يظهر بشكل خاطئ أو أمر يفشل
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! You can write in Arabic or English.
+        شكرًا على البلاغ! يمكنك الكتابة بالعربية أو الإنجليزية.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · ماذا حدث؟
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or props · الأمر أو الخصائص
+      description: The exact command and the text you used. Please copy-paste Arabic text instead of retyping it.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: still
+    attributes:
+      label: Screenshot or still · صورة
+      description: 'For visual problems, attach a still: `npm run amk -- still <Template> ... -o problem.png`'
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Environment · البيئة
+      description: Output of `npm run doctor`
+      render: text
+    validations:
+      required: true

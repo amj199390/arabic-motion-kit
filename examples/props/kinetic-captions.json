@@ -1,0 +1,39 @@
+{
+  "format": "portrait",
+  "theme": "ink",
+  "mode": "reveal",
+  "highlight": "color",
+  "position": "center",
+  "maxWordsPerPage": 3,
+  "maxCharsPerPage": 22,
+  "background": "theme",
+  "videoSrc": "",
+  "audioSrc": "",
+  "tailSeconds": 0.5,
+  "captions": [
+    {"text": "صباح", "startMs": 320, "endMs": 780, "timestampMs": null, "confidence": 0.97},
+    {"text": " الخير", "startMs": 780, "endMs": 1200, "timestampMs": null, "confidence": 0.98},
+    {"text": " يا", "startMs": 1200, "endMs": 1440, "timestampMs": null, "confidence": 0.95},
+    {
+      "text": " أصدقاء.",
+      "startMs": 1440,
+      "endMs": 2100,
+      "timestampMs": null,
+      "confidence": 0.93,
+      "pageBreakAfter": true
+    },
+    {"text": " اليوم", "startMs": 2500, "endMs": 2920, "timestampMs": null, "confidence": 0.96},
+    {"text": " نصنع", "startMs": 2920, "endMs": 3400, "timestampMs": null, "confidence": 0.91},
+    {"text": " ترجمة", "startMs": 3400, "endMs": 3900, "timestampMs": null, "confidence": 0.94},
+    {"text": " متحركة", "startMs": 3900, "endMs": 4420, "timestampMs": null, "confidence": 0.95},
+    {"text": " بخطوة", "startMs": 4420, "endMs": 4860, "timestampMs": null, "confidence": 0.9},
+    {
+      "text": " واحدة.",
+      "startMs": 4860,
+      "endMs": 5400,
+      "timestampMs": null,
+      "confidence": 0.96,
+      "pageBreakAfter": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "outDir": "../out/batch",
+  "defaults": {
+    "preset": "draft"
+  },
+  "jobs": [
+    {
+      "template": "TitleReveal",
+      "propsFile": "props/title-reveal.json",
+      "out": "title-portrait.mp4"
+    },
+    {
+      "template": "TitleReveal",
+      "propsFile": "props/title-reveal.json",
+      "format": "landscape",
+      "out": "title-landscape.mp4"
+    },
+    {
+      "template": "QuoteCard",
+      "propsFile": "props/quote-card.json",
+      "kind": "still",
+      "out": "quote-thumbnail.png"
+    },
+    {
+      "template": "KineticCaptions",
+      "captions": "captions/sample-ar.srt",
+      "theme": "emerald",
+      "out": "captions-from-srt.mp4"
+    },
+    {
+      "template": "LowerThird",
+      "propsFile": "props/lower-third.json",
+      "transparent": true,
+      "codec": "vp9",
+      "out": "lower-third-alpha.webm"
+    }
+  ]
+}

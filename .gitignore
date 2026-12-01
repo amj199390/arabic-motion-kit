@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Render output and caches
+out/
+dist/
+.amk-cache/
+*.log
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Private project brief kept out of the public repository
+MASTER_PROMPT*.txt
+
+# Media copied in by the CLI
+public/.amk-media/
+
+# Local assistant/editor settings
+.claude/

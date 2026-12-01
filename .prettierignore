@@ -1,0 +1,6 @@
+node_modules
+out
+dist
+.amk-cache
+package-lock.json
+MASTER_PROMPT*.txt

@@ -1,0 +1,16 @@
+{
+  "format": "square",
+  "theme": "sand",
+  "value": 12500,
+  "from": 0,
+  "decimals": 0,
+  "prefix": "+",
+  "suffix": "مشترك",
+  "label": "هدف القناة لهذا العام",
+  "note": "رقم توضيحي للمثال",
+  "digits": "arabic",
+  "ring": false,
+  "ringMax": 100,
+  "countSeconds": 2.2,
+  "holdSeconds": 2
+}
